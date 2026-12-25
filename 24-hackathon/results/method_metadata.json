@@ -1,0 +1,44 @@
+{
+  "sample_sensors": 76,
+  "input_features": [
+    "record_missing_pct",
+    "temp_blank_pct",
+    "temp_std",
+    "humidity_blank_pct",
+    "humidity_std",
+    "light_blank_pct",
+    "light_std",
+    "noise_blank_pct",
+    "noise_std",
+    "temp_abs_residual_p95",
+    "humidity_abs_residual_p95"
+  ],
+  "active_features": [
+    "record_missing_pct",
+    "temp_blank_pct",
+    "temp_std",
+    "humidity_blank_pct",
+    "humidity_std",
+    "light_blank_pct",
+    "light_std",
+    "noise_std",
+    "temp_abs_residual_p95",
+    "humidity_abs_residual_p95"
+  ],
+  "all_missing_features_excluded": [],
+  "constant_features_excluded": [
+    "noise_blank_pct"
+  ],
+  "zero_iqr_features_excluded": [
+    "record_missing_pct",
+    "temp_blank_pct",
+    "humidity_blank_pct",
+    "light_blank_pct"
+  ],
+  "unknown_values": "median imputed for model screening only; published feature table retains blanks",
+  "z_score_threshold": 3,
+  "iqr_multiplier": 1.5,
+  "isolation_forest_contamination": 0.1,
+  "random_state": 42,
+  "note": "Retrospective exploratory screening. No fault labels; overlap is not accuracy."
+}

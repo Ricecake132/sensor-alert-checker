@@ -1,0 +1,5 @@
+method,flagged_sensors,overlap_with_rule_based,jaccard_with_rule_based
+Rule-based,24,24,1.0
+Z-score,9,8,0.32
+IQR,16,7,0.212121
+Isolation Forest,8,8,0.333333

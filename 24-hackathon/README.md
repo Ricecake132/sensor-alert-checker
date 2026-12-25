@@ -5,7 +5,7 @@
 
 성동구 도시 센서 76대의 일주일치 관측 데이터를 기반으로, 과도하게 발생하는 습도 경보를 분석하고 **장비 이상·환경 변화·수집 시스템 이상**을 구분하는 경보 체계를 설계한 교내 피지컬 AI 교육의 데이터 탐정 해커톤 실습 프로젝트입니다.
 
-[Notion 주간 보고서](https://app.notion.com/p/4419a80a88a181589f9ee5ded567f4e1) · [분석 결과 JSON](results/summary.json) · [데이터 탐정 해커톤 교본](https://ahnchiyoon87.github.io/notion-git-github/24-guide#s1)
+[분석 결과 JSON](results/summary.json) · [데이터 탐정 해커톤 교본](https://ahnchiyoon87.github.io/notion-git-github/24-guide#s1)
 
 > **Project scope** — 교내 피지컬 AI 교육에서 제공된 데이터와 이상 감지 규칙을 활용한 AI 보조 실습입니다. 재현 가능한 분석 코드, 독립 검증, 임계값 민감도 비교를 후속으로 추가했습니다.
 
@@ -98,6 +98,23 @@ R1·R2는 센서 및 항목 단위, R3·R4는 센서 단위, R5는 시간 단위
 
 임계값을 100%로 올리더라도 **105건**으로 목표인 주 30건 이하를 충족하지 못합니다. 고장 의심 규칙과 관제망 단위의 이벤트 통합을 함께 적용한 개선안은 같은 기간 **27건**입니다. 다만 두 방식은 서로 다른 종류의 경보를 다루므로, 이 비교는 경보량에 한정되며 탐지 정확도 비교는 아닙니다.
 
+### 이상 탐지 방법 비교
+
+규칙 기반 결과와 센서별 주간 특징량 11개를 사용한 통계·비지도 탐지 결과를 비교했습니다. 관제망 기록 급감 1건은 센서 단위 비교에서 제외했습니다.
+
+| 방법 | 검출 센서 | 규칙 기반과 중복 | Jaccard 유사도 |
+|---|---:|---:|---:|
+| 규칙 기반 | 24 | 24 | 1.000 |
+| Z-score (절댓값 3 이상) | 9 | 8 | 0.320 |
+| IQR (1.5×IQR) | 16 | 7 | 0.212 |
+| Isolation Forest (contamination 10%) | 8 | 8 | 0.333 |
+
+특징량은 기록 누락률, 측정 항목별 빈칸 비율과 표준편차, 동시간대 기온·습도 중앙값 대비 절대 편차의 95백분위입니다. 미측정 특징은 모델 계산에서만 중앙값으로 대치하고 결과 표에는 빈칸을 유지했습니다. 상수 특징은 제외하고, IQR가 0인 특징은 IQR 판정에서 제외했습니다. Isolation Forest는 200개 트리, random_state=42로 재현 가능합니다.
+
+Jaccard는 두 후보 집합의 교집합 크기를 합집합 크기로 나눈 값입니다. 실제 고장 여부의 정답 데이터가 없으므로 이 수치는 **탐지 정확도나 우열이 아니라 후보 일치도**입니다. 검출 수가 적은 모델을 무조건 채택하기보다는 현장 점검 데이터로 비교할 필요가 있습니다.
+
+[방법별 집계](results/method_summary.csv) · [후보 중복 행렬](results/method_overlap.csv) · [개별 센서 특징 및 검출 결과](results/sensor_method_flags.csv)
+
 ## 04 · Visual analytics
 
 ### Hourly humidity & reporting coverage
@@ -113,6 +130,21 @@ R1·R2는 센서 및 항목 단위, R3·R4는 센서 단위, R5는 시간 단위
 </p>
 
 **Daily Average Relative Humidity by Sensor** — 가로축은 날짜, 세로축은 센서 시리얼입니다. 진한 파란색은 높은 습도, 흰색은 해당 날짜에 유효한 습도 측정값이 없음을 뜻합니다. 일평균을 계산할 때 결측값을 임의로 채우지 않았습니다.
+
+### 대화형 관제 대시보드
+
+저장된 집계 결과로 시간별 관측을 재생하고, 이상 탐지 후보와 개별 센서를 탐색하는 Streamlit 대시보드를 추가했습니다. 원본 CSV 없이도 저장소의 집계 파일을 이용해 실행할 수 있습니다.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+- **관제 현황:** 시간대 슬라이더, 습도 분포, 경보량, 기록 센서 수, 수집 급감 경고
+- **탐지 비교:** 방법별 후보 수와 중복, 후보 필터 및 CSV 다운로드
+- **센서 상세:** 일간 습도와 기록 시간, 주간 특징량, 규칙 기반 점검 근거
+
+이 대시보드는 실시간 서버에 연결된 시스템이 아닌 과거 자료 재생 프로토타입입니다.
 
 ## 05 · Operational response
 
@@ -141,28 +173,38 @@ R1·R2는 센서 및 항목 단위, R3·R4는 센서 단위, R5는 시간 단위
 
 </details>
 
+### 치안·공공안전 인프라로의 확장 가능성
+
+센서의 상태 이상과 환경 변화, 수집망 장애를 분리하는 접근은 스마트시티 안전 센서나 방범 설비의 가동 상태를 모니터링하는 문제에도 적용을 검토할 수 있습니다. 반복 경보를 통합하면 제한된 현장 점검 인력을 우선순위에 따라 배치하는 데 활용할 가능성이 있습니다. 이는 이번 교육용 자료의 분석에서 확장해 제안한 활용 시나리오이며 실제 경찰 데이터 또는 방범 설비에 적용하거나 검증한 결과는 아닙니다.
+
 ## 06 · Reproducibility & verification
 
-**Pandas / Matplotlib / Python standard library**
+**Pandas / Matplotlib / scikit-learn / Streamlit / Python standard library**
 
 ```text
 24-hackathon/
 ├── README.md
 ├── requirements.txt
+├── app.py                      # 대화형 관제 대시보드
 ├── src/
 │   ├── analyze.py              # 전처리·이상 탐지·집계·히트맵
 │   ├── verify.py               # 표준 라이브러리 독립 재검산
+│   ├── compare_methods.py       # 통계·비지도 이상 후보 비교
 │   └── plot_hourly.py          # 시간별 습도·경보·기록 현황 시각화
 ├── results/
 │   ├── summary.json            # 주요 지표 및 민감도 비교
 │   ├── daily_alerts.csv        # 날짜별 경보 및 습도
 │   ├── rule_flags.csv          # 규칙별 검출 근거
-│   └── all_blank_fields.csv    # 전 기간 빈 항목 별도 목록
+│   ├── all_blank_fields.csv    # 전 기간 빈 항목 별도 목록
+│   ├── sensor_method_flags.csv # 센서별 특징과 탐지 결과
+│   ├── method_summary.csv / method_overlap.csv / method_metadata.json
+│   └── network_hourly.csv / sensor_daily.csv
 ├── assets/
 │   ├── Seongdong_Daily_Humidity_Heatmap.png
 │   └── Seongdong_Sensor_Humidity_2026-11-30_to_12-06.png
 └── tests/
-    └── test_analysis.py
+    ├── test_analysis.py
+    └── test_method_comparison.py
 ```
 
 원본 CSV를 확보한 경우 `24-hackathon` 폴더 안에서 아래 명령으로 같은 분석을 재현할 수 있습니다. 원본 데이터는 저장소에 포함하지 않았습니다.
@@ -172,6 +214,7 @@ python -m pip install -r requirements.txt
 python src/analyze.py "data/성동구_센서기록_2026-11-30_12-06.csv" --out results --heatmap
 python src/verify.py "data/성동구_센서기록_2026-11-30_12-06.csv" --expected results/summary.json
 python src/plot_hourly.py "data/성동구_센서기록_2026-11-30_12-06.csv" --out results/hourly_humidity.png
+python src/compare_methods.py "data/성동구_센서기록_2026-11-30_12-06.csv" --out results
 python -m unittest discover -s tests -v
 ```
 
@@ -182,7 +225,7 @@ python -m unittest discover -s tests -v
 | 중복 통합 (센서 + 관제망) | 25 | 25 |
 | 환경 경보 포함 개선안 | 27 | 27 |
 
-원본 CSV에서 독립 재검산을 실행하여 위 결과가 모두 일치하는 것을 확인했습니다. 시간 변환 및 연속 구간 처리에 대한 단위 테스트 3개도 통과했습니다.
+원본 CSV에서 독립 재검산을 실행하여 위 결과가 모두 일치하는 것을 확인했습니다. 시간 변환 및 연속 구간 처리에 대한 단위 테스트 5개와 대시보드 슬라이더·필터·센서 선택 상호작용 테스트도 통과했습니다.
 
 ## 07 · Limitations & next steps
 
@@ -192,4 +235,4 @@ python -m unittest discover -s tests -v
 - 향후 여러 주의 관측 기록과 점검 결과를 확보해 임계값 및 경보 정책을 검증할 수 있습니다.
 
 **Source:** 교내 피지컬 AI 교육 수업 제공 CSV / [24일 해커톤 · 데이터 탐정](https://ahnchiyoon87.github.io/notion-git-github/24-guide#s1).  
-**Weekly report:** [성동구 센서 관제 주간 보고서 (Notion)](https://app.notion.com/p/4419a80a88a181589f9ee5ded567f4e1) — 링크 열람 권한이 필요할 수 있습니다.
+**Weekly report:** 내부 주간 보고서 링크는 공개 저장소에서 제외했습니다.
