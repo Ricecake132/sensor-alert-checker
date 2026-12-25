@@ -41,7 +41,7 @@ def main():
      a.grid(axis='x',alpha=.6,color='#e3e9ef',linewidth=.8)
      a.set_xlim(start,end)
      for t in hours[low]: a.axvspan(t,t+pd.Timedelta(hours=1),color='#f8d9cb',alpha=.85,zorder=0)
-    highlight = 'OC3DL220021' if 'OC3DL220021' in rh and rh['OC3DL220021'].count() and rh['OC3DL220021'].dropna().eq(100).all() else None
+    highlight = 'S-024' if 'S-024' in rh and rh['S-024'].count() and rh['S-024'].dropna().eq(100).all() else None
     for s in rh:
      if s != highlight:
       ax.plot(hours,rh[s],color='#94a7b4',alpha=.18,lw=.65,zorder=1)

@@ -103,11 +103,11 @@ def main():
         st.caption("개선안 27건은 전체 기간에 대한 후향적 계산이며 실시간 성능 및 실제 고장 정확도가 아닙니다.")
         st.markdown("#### 현장 점검 우선순위 (주간 분석)")
         st.dataframe(pd.DataFrame([
-            {"순위":1,"센서":"OC3DL220021","행정구역":"금호2·3가동","선정 근거":"습도 100% 고정, 기록률 57.14%"},
-            {"순위":2,"센서":"V02Q1940502","행정구역":"성수1가1동","선정 근거":"기온·습도 각각 3/167개 유효"},
-            {"순위":3,"센서":"OC3CL200256","행정구역":"마장동","선정 근거":"기온 중앙값 대비 최대 +14.6℃"},
-            {"순위":4,"센서":"V02Q1941015","행정구역":"성수1가1동","선정 근거":"기온·습도 장기 결측, 조도 0 고정"},
-            {"순위":5,"센서":"OC3CL200216","행정구역":"송정동","선정 근거":"조도 97시간 연속 결측"},
+            {"순위":1,"센서":"S-024","행정구역":"비공개","선정 근거":"습도 100% 고정, 기록률 57.14%"},
+            {"순위":2,"센서":"S-040","행정구역":"비공개","선정 근거":"기온·습도 각각 3/167개 유효"},
+            {"순위":3,"센서":"S-036","행정구역":"비공개","선정 근거":"기온 중앙값 대비 최대 +14.6℃"},
+            {"순위":4,"센서":"S-062","행정구역":"비공개","선정 근거":"기온·습도 장기 결측, 조도 0 고정"},
+            {"순위":5,"센서":"S-033","행정구역":"비공개","선정 근거":"조도 97시간 연속 결측"},
         ]), hide_index=True, width="stretch")
         st.caption("실측 고장 확정이 아닌 교육용 점검 우선순위 제안입니다.")
 
@@ -136,7 +136,7 @@ def main():
     with sensor_tab:
         st.subheader("센서별 일간 기록과 이상 후보")
         options = methods["sensor"].tolist()
-        selected = st.selectbox("센서 ID", options, index=options.index("OC3DL220021") if "OC3DL220021" in options else 0, key="sensor")
+        selected = st.selectbox("센서 ID", options, index=options.index("S-024") if "S-024" in options else 0, key="sensor")
         row = methods.loc[methods["sensor"].eq(selected)].iloc[0]
         sd = daily.loc[daily["sensor"].eq(selected)].sort_values("date")
         left, mid, right = st.columns(3)
