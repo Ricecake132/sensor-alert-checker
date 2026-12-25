@@ -13,6 +13,12 @@
 | :---: | :---: | :---: | :---: | :---: |
 | **76대** | **168시간** | **1,636건** | **27건** | **98.35%** |
 
+### Weekly humidity and reporting coverage
+
+![Hourly humidity trend and alarm reporting coverage](assets/Seongdong_Sensor_Humidity_2026-11-30_to_12-06.png)
+
+*Figure 1. 시간대별 습도 및 경보·수집 현황. 결측 시간은 보간하지 않았습니다.*
+
 ## 01 · Problem & objective
 
 기존 경보는 상대습도 90% 이상인 모든 센서 기록을 개별적으로 처리합니다. 다수 센서가 동시에 습도 상승을 관측하는 경우에도 반복 경보가 발생해 관제 인력이 실제 점검할 이상을 구분하기 어려울 수 있습니다.
@@ -119,7 +125,7 @@ Jaccard는 두 후보 집합의 교집합 크기를 합집합 크기로 나눈 �
 
 ### Hourly humidity & reporting coverage
 
-![Hourly humidity trend and alarm reporting coverage](assets/Seongdong_Sensor_Humidity_2026-11-30_to_12-06.png)
+시간별 대표 그래프는 위 프로젝트 요약에 배치했습니다. [원본 PNG 보기](assets/Seongdong_Sensor_Humidity_2026-11-30_to_12-06.png).
 
 시간별 중앙값 및 센서 분포와 실제 경보량을 함께 비교합니다. 12/01 19시에는 기록 센서 수가 1대로 급감했으며, 12/03 및 12/05~06에는 고습도 경보가 집중됐습니다. 보라색 선은 기록될 때마다 습도가 100%로 고정된 OC3DL220021입니다.
 
